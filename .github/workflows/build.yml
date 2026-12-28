@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: for z in *.zip; do unzip -o "$z"; done
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.8'
+      - run: gradle build 2>&1 | tee build-log.txt
+        shell: bash
+      - uses: actions/upload-artifact@v6
+        with:
+          name: kickcombo-jar
+          path: build/libs/*.jar
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: build-log
+          path: build-log.txt
